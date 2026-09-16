@@ -12,6 +12,36 @@
         {
           "name": "BL602 Boards",
           "architecture": "bl602",
+          "version": "0.1.0-alpha.4",
+          "category": "Contributed",
+          "help": {
+            "online": "https://github.com/Ishu1519/BL602-Arduino-Core/issues"
+          },
+          "url": "https://github.com/Ishu1519/BL602-Arduino-Core/releases/download/v0.1.0-alpha.4/bl602-0.1.0-alpha.4.zip",
+          "archiveFileName": "bl602-0.1.0-alpha.4.zip",
+          "checksum": "SHA-256:19798A51D5BA7C2B83FE0FB58478F66B0EFF951F7B602D94C385F26274C9D463",
+          "size": 18464380,
+          "boards": [
+            {
+              "name": "Bouffalo Lab BL602"
+            }
+          ],
+          "toolsDependencies": [
+            {
+              "packager": "BL602",
+              "name": "Xuantie-900-gcc",
+              "version": "2.6.1"
+            },
+            {
+              "packager": "BL602",
+              "name": "bflb_iot_tool",
+              "version": "1.8.6"
+            }
+          ]
+        },
+        {
+          "name": "BL602 Boards",
+          "architecture": "bl602",
           "version": "0.1.0-alpha.3",
           "category": "Contributed",
           "help": {

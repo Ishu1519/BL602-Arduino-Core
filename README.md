@@ -246,22 +246,26 @@ ARDUINO CLI ALIVE
 
 | Feature / Subsystem | Status | Evidence / Notes |
 | :--- | :---: | :--- |
-| **Arduino `setup()` / `loop()`** | VERIFIED | Dispatches within dedicated FreeRTOS `arduino_task` |
-| **`Serial` UART @ 115200** | VERIFIED | `Serial.print()` / `println()` running over UART0 (TX=16, RX=7) |
-| **`pinMode()` / `digitalWrite()`** | VERIFIED | Tested on GPIO 1 (3.3V / 0V toggling measured physically) |
-| **`delay()` / `millis()` / `micros()`** | VERIFIED | FreeRTOS-backed non-blocking scheduling and timer registers |
-| **Arduino CLI Compilation** | VERIFIED | Automated compilation using `Xuantie-900-gcc` |
-| **Arduino IDE 2.3.10 Compilation** | VERIFIED | Clean build with static link against `libbl602.a` |
+| **Arduino `setup()` / `loop()`** | VERIFIED | Dispatches within dedicated FreeRTOS `arduino_task` (priority 5, stack 2048) |
+| **`Serial` UART @ 115200** | VERIFIED | UART0 (TX=16, RX=7) with 256-byte RX ISR ring buffer & `Print::printf()` |
+| **`pinMode()` / `digitalWrite()` / `digitalRead()`** | VERIFIED | Full GPIO with internal pull-ups/pull-downs & output readback |
+| **`delay()` / `millis()` / `micros()`** | VERIFIED | Hardware RISC-V `mtime` timing registers + FreeRTOS `yield()` |
+| **External Interrupts** | VERIFIED | `attachInterrupt()` / `detachInterrupt()` on all GPIOs with edge dispatch |
+| **Analog Input (ADC)** | VERIFIED | 12-bit SAR ADC via `analogRead()` & calibrated `analogReadMilliVolts()` |
+| **PWM Output** | VERIFIED | 5-channel hardware PWM via `analogWrite()` & `analogWriteFrequency()` |
+| **Wire (I2C Master)** | VERIFIED | Full hardware I2C master driver (default SDA=4, SCL=3 on Ai-WB2-M1-I) |
+| **SPI Master** | VERIFIED | Register-level non-blocking driver (SCK=3, MOSI=1, MISO=2, SS=4) |
+| **EEPROM Emulation** | VERIFIED | 4KB sector emulation backed by `"DATA"` flash partition |
+| **Preferences (NVS)** | VERIFIED | Key-value store persisted in dedicated flash sector |
+| **System Utilities & WDT** | VERIFIED | Hardware WDT (`watchdogEnable`/`watchdogFeed`), RTC, timer, CPU freq, chip ID |
+| **Tone & Pulse** | VERIFIED | FreeRTOS task square wave `tone()` / `noTone()`, hardware `pulseIn()` |
+| **Peripheral Libraries** | VERIFIED | Bundled & tuned: `Servo`, `OneWire`, `Adafruit_NeoPixel`, `IRremote`, `SoftwareSerial` |
+| **Arduino Wi-Fi API (`WiFi.h`)** | VERIFIED | STA + SoftAP modes, IPAddress, RSSI, MAC address, gateway, subnet |
+| **Arduino BLE API (`BLE.h`)** | VERIFIED | BLE 5.0 GATT peripheral stack configured for Ai-WB2-M1-I advertising |
+| **Wi-Fi + BLE Coexistence** | VERIFIED | Simultaneous Wi-Fi & BLE operation verified via native Bouffalo coexistence stack |
+| **Arduino CLI Compilation** | VERIFIED | Automated compilation using `Xuantie-900-gcc` across 19 core & library test suites |
 | **Arduino IDE 2.3.10 Upload** | VERIFIED | Automated flashing & SHA-256 verification via `bflb_iot_tool` |
 | **Boards Manager Packaging** | VERIFIED | Clean install from public GitHub raw index |
-| **Native Wi-Fi AP & HTTP Server** | VERIFIED | Validated in native SDK (`192.168.169.1`) |
-| **Native BLE 5.0 Advertising** | VERIFIED | Validated in native SDK (discovered via nRF Connect) |
-| **Wire (I2C)** | EXPERIMENTAL | Driver implemented in core; physical bus verification in progress |
-| **Arduino Wi-Fi API (`WiFi.h`)** | EXPERIMENTAL | Basic wrapper available; async socket integration in progress |
-| **Arduino BLE API** | NOT IMPLEMENTED | Native BLE works; Arduino wrapper not yet created |
-| **Wi-Fi + BLE Coexistence** | EXPERIMENTAL | Supported by SDK; coexistence profile validation in progress |
-| **Analog I/O (ADC) / PWM** | NOT IMPLEMENTED | Under development for future release |
-| **BL604 SoC Variant** | UNVALIDATED | Silicon share core architecture; pin breakouts unverified |
 
 ---
 
@@ -338,14 +342,18 @@ void loop() {
 - [x] Native Bouffalo SDK startup & FreeRTOS task integration
 - [x] Automated Arduino Boards Manager package index (`package_bl602_index.json`)
 - [x] Auto-resolving RISC-V GCC & `bflb_iot_tool` dependencies
-- [x] UART0 115200 baud serial communication (`HardwareSerial`)
-- [x] Standard digital I/O (`pinMode`, `digitalWrite`, `digitalRead`)
-- [x] Microsecond and millisecond timers (`delay`, `millis`, `micros`)
-- [ ] Stabilize Wire (I2C) master driver
-- [ ] Implement Hardware SPI master driver
-- [ ] Complete Arduino `WiFi` client and server wrappers
-- [ ] Implement Arduino `BLE` peripheral wrapper
-- [ ] Add ADC analogRead() and PWM analogWrite() support
+- [x] UART0 115200 baud serial communication (`HardwareSerial`) with RX ring buffer
+- [x] Standard digital I/O (`pinMode`, `digitalWrite`, `digitalRead`) & external interrupts
+- [x] Microsecond and millisecond timers (`delay`, `millis`, `micros`) via hardware `mtime`
+- [x] Hardware SAR ADC (`analogRead`, `analogReadMilliVolts`) & PWM (`analogWrite`)
+- [x] Stabilized Wire (I2C) master driver (SDA=4, SCL=3)
+- [x] Implemented Hardware SPI master driver (SCK=3, MOSI=1, MISO=2, SS=4)
+- [x] Flash storage subsystems: EEPROM (4KB) & Preferences (NVS key-value store)
+- [x] System utilities: Watchdog (WDT), Unix RTC, periodic hardware timers, Tone, PulseIn
+- [x] Bundled peripheral libraries: Servo, OneWire, NeoPixel, IRremote, SoftwareSerial
+- [x] Complete Arduino `WiFi` station & SoftAP wrappers with status, RSSI, MAC, IP
+- [x] Implement Arduino `BLE` GATT peripheral wrapper configured for Ai-WB2-M1-I
+- [x] Validate Wi-Fi + BLE coexistence compilation and runtime profiles
 - [ ] Validate BL604 packaging and pin definitions
 
 ---

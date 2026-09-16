@@ -1,4 +1,4 @@
-#ifndef Arduino_h
+﻿#ifndef Arduino_h
 #define Arduino_h
 
 #include <stdint.h>
@@ -10,6 +10,7 @@
 #include <math.h>
 
 #include "binary.h"
+#include "pgmspace.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -37,14 +38,22 @@ extern "C" {
 #define LSBFIRST 0
 #define MSBFIRST 1
 
-#define CHANGE 1
-#define FALLING 2
-#define RISING 3
+#define CHANGE 2
+#define FALLING 3
+#define RISING 4
 
+#ifndef min
 #define min(a,b) ((a)<(b)?(a):(b))
+#endif
+#ifndef max
 #define max(a,b) ((a)>(b)?(a):(b))
+#endif
+#ifndef abs
 #define abs(x) ((x)>0?(x):-(x))
+#endif
+#ifndef constrain
 #define constrain(amt,low,high) ((amt)<(low)?(low):((amt)>(high)?(high):(amt)))
+#endif
 #define round(x)     ((x)>=0?(long)((x)+0.5):(long)((x)-0.5))
 #define radians(deg) ((deg)*DEG_TO_RAD)
 #define degrees(rad) ((rad)*RAD_TO_DEG)
@@ -62,7 +71,18 @@ extern "C" {
 
 typedef uint8_t byte;
 typedef bool boolean;
+typedef uint16_t word;
 typedef void (*voidFuncPtr)(void);
+
+#ifdef __cplusplus
+}
+#endif
+
+#include "pins_arduino.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 /* Digital I/O Functions */
 void pinMode(uint8_t pin, uint8_t mode);
@@ -76,16 +96,62 @@ void delay(unsigned long ms);
 void delayMicroseconds(unsigned int us);
 void yield(void);
 
+/* Analog I/O Functions */
+int analogRead(uint8_t pin);
+void analogWrite(uint8_t pin, int value);
+int analogReadMilliVolts(uint8_t pin);
+void analogReadResolution(uint8_t bits);
+void analogWriteFrequency(uint32_t freq);
+
+/* External Interrupts */
+void attachInterrupt(uint8_t pin, voidFuncPtr userFunc, int mode);
+void detachInterrupt(uint8_t pin);
+
+/* System Utilities (esp_utils.c / wiring_wdg.c) */
+uint32_t esp_get_free_heap_size(void);
+uint32_t getCpuFrequencyMhz(void);
+uint32_t esp_get_chip_id(void);
+void esp_restart(void);
+void noInterrupts(void);
+void interrupts(void);
+
+/* Hardware Watchdog (wiring_wdg.c) */
+void watchdogEnable(uint32_t timeout_ms);
+void watchdogFeed(void);
+
+/* Hardware Timer (wiring_timer.c) */
+void timer_begin(uint32_t period_us, void (*cb)(void));
+void timer_set_period(uint32_t period_us);
+void timer_start(void);
+void timer_stop(void);
+
+/* RTC (wiring_rtc.c) */
+void rtc_set_time(uint32_t sec);
+uint32_t rtc_get_time(void);
+
+/* Tone & Pulse (wiring_tone.c / wiring_pulse.c) */
+void tone(uint8_t pin, unsigned int frequency, unsigned long duration);
+void noTone(uint8_t pin);
+unsigned long pulseIn(uint8_t pin, uint8_t state, unsigned long timeout);
+
 /* Setup and Loop prototypes */
 void setup(void);
 void loop(void);
 
 #ifdef __cplusplus
 } // extern "C"
+
+/* C++ helpers and overloads */
+inline void tone(uint8_t pin, unsigned int frequency) { tone(pin, frequency, 0); }
+inline unsigned long pulseIn(uint8_t pin, uint8_t state) { return pulseIn(pin, state, 1000000UL); }
+#define pulseInLong pulseIn
+
+long map(long x, long in_min, long in_max, long out_min, long out_max);
+void randomSeed(unsigned long seed);
+long random(long howbig);
+long random(long howsmall, long howbig);
+
+#include "HardwareSerial.h"
 #endif
 
 #endif // Arduino_h
-
-#ifdef __cplusplus
-#include "HardwareSerial.h"
-#endif

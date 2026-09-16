@@ -1,3 +1,8 @@
+﻿/*
+ * Wire.cpp - TwoWire implementation for BL602 (Ai-Thinker Ai-WB2-M1-I).
+ *
+ * SPDX-License-Identifier: MIT
+ */
 #include "Wire.h"
 
 #ifdef __cplusplus
@@ -18,8 +23,8 @@ TwoWire::TwoWire() :
     _rxIndex(0),
     _rxLength(0),
     _initialized(false),
-    _sdaPin(4),
-    _sclPin(3),
+    _sdaPin(PIN_WIRE_SDA),
+    _sclPin(PIN_WIRE_SCL),
     _clock(100000)
 {
 }
@@ -31,9 +36,14 @@ void TwoWire::begin()
 
 void TwoWire::begin(uint8_t sda, uint8_t scl)
 {
-    _sdaPin = sda;
-    _sclPin = scl;
+    if (_initialized) {
+        end();
+    }
 
+    _sdaPin = (sda < NUM_DIGITAL_PINS) ? digital_pin_to_gpio[sda] : sda;
+    _sclPin = (scl < NUM_DIGITAL_PINS) ? digital_pin_to_gpio[scl] : scl;
+
+    memset(&s_i2c_dev, 0, sizeof(s_i2c_dev));
     s_i2c_dev.port = 0;
     s_i2c_dev.config.address_width = HOSAL_I2C_ADDRESS_WIDTH_7BIT;
     s_i2c_dev.config.freq = _clock;
@@ -43,6 +53,14 @@ void TwoWire::begin(uint8_t sda, uint8_t scl)
 
     hosal_i2c_init(&s_i2c_dev);
     _initialized = true;
+}
+
+void TwoWire::end()
+{
+    if (_initialized) {
+        hosal_i2c_finalize(&s_i2c_dev);
+        _initialized = false;
+    }
 }
 
 void TwoWire::setClock(uint32_t freq)
@@ -68,7 +86,6 @@ uint8_t TwoWire::endTransmission(bool sendStop)
 
     int ret;
     if (_txLength == 0) {
-        /* Probe address with 0 byte transfer */
         uint8_t dummy = 0;
         ret = hosal_i2c_master_send(&s_i2c_dev, _txAddress, &dummy, 0, 100);
     } else {

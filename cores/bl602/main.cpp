@@ -1,4 +1,4 @@
-/*
+﻿/*
  * BL602 Arduino Core - Main Entry Point
  *
  * Implements the standard application main() hook invoked by
@@ -15,6 +15,9 @@ extern "C" {
 
 #include <FreeRTOS.h>
 #include <task.h>
+
+/* DSO handle stub for C++ static destruction on embedded baremetal */
+void *__dso_handle = 0;
 
 extern void bl_uart_init(uint8_t id, uint8_t tx_pin, uint8_t rx_pin,
                          uint8_t cts_pin, uint8_t rts_pin, uint32_t baudrate);

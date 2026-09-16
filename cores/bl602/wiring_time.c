@@ -1,15 +1,26 @@
+﻿/*
+ * wiring_time.c - Arduino timing implementation for BL602.
+ *
+ * Uses RISC-V hardware mtime counter (bl_timer) for microsecond precision,
+ * FreeRTOS vTaskDelay() for non-blocking millisecond delays, and taskYIELD()
+ * for cooperative scheduling.
+ *
+ * SPDX-License-Identifier: MIT
+ */
 #include "Arduino.h"
+
 #include <FreeRTOS.h>
 #include <task.h>
+#include <bl_timer.h>
 
 unsigned long millis(void)
 {
-    return (unsigned long)(xTaskGetTickCount() * portTICK_PERIOD_MS);
+    return (unsigned long)(bl_timer_now_us64() / 1000ULL);
 }
 
 unsigned long micros(void)
 {
-    return (unsigned long)(xTaskGetTickCount() * portTICK_PERIOD_MS * 1000);
+    return (unsigned long)bl_timer_now_us();
 }
 
 void delay(unsigned long ms)
@@ -21,10 +32,7 @@ void delay(unsigned long ms)
 void delayMicroseconds(unsigned int us)
 {
     if (us == 0) return;
-    volatile uint32_t count = (us * 40) / 3;
-    while (count--) {
-        __asm__ volatile ("nop");
-    }
+    bl_timer_delay_us((uint32_t)us);
 }
 
 void yield(void)

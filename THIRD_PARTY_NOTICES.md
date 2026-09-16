@@ -67,3 +67,20 @@ profiles are provided by Bouffalo Lab for programming BL602 microcontrollers.
 
 - Repository: https://github.com/bouffalolab/bouffalo_sdk
 - SPDX: Apache-2.0
+
+---
+
+## AiWB2-BL602-Arduino-Core (XEMOWO)
+
+**License**: Apache License 2.0
+
+Peripheral drivers, utility shims, storage subsystems, and Arduino libraries 
+(including SPI register-level driver, SAR ADC, PWM, external interrupts, EEPROM, 
+Preferences NVS, hardware timer, watchdog, RTC, tone, pulse, BLE GATT peripheral shim, 
+Servo, OneWire, and NeoPixel adaptations) were ported and adapted from 
+XEMOWO's AiWB2-BL602-Arduino-Core project with permission and adapted specifically for 
+the Ai-Thinker Ai-WB2-M1-I module pin mapping and architecture.
+
+- Repository: https://github.com/XEMOWO/AiWB2-BL602-Arduino-Core
+- Author: XEMOWO
+- SPDX: Apache-2.0

@@ -1,3 +1,10 @@
+﻿/*
+ * Wire.h - TwoWire interface for BL602 (Ai-Thinker Ai-WB2-M1-I).
+ *
+ * Default pins: SDA = GPIO4, SCL = GPIO3.
+ *
+ * SPDX-License-Identifier: MIT
+ */
 #ifndef TwoWire_h
 #define TwoWire_h
 
@@ -27,6 +34,7 @@ public:
     void begin();
     void begin(uint8_t sda, uint8_t scl);
     void begin(int sda, int scl) { begin((uint8_t)sda, (uint8_t)scl); }
+    void end();
     void setClock(uint32_t freq);
 
     void beginTransmission(uint8_t address);
