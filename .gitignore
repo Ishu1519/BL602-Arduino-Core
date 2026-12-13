@@ -20,6 +20,7 @@ CMakeCache.txt
 cmake_install.cmake
 Makefile
 !native/bl602_ble_ota/Makefile
+!native/bl602_blnow/Makefile
 install_manifest.txt
 compile_commands.json
 build/

@@ -1,0 +1,1 @@
+# BL-NOW component makefile

@@ -13,6 +13,11 @@
 [![Architecture](https://img.shields.io/badge/Architecture-RISC--V%20RV32IMAFCP-red.svg)](https://riscv.org/)
 [![Target Silicon](https://img.shields.io/badge/Hardware-BL602C40%20%2F%20Ai--WB2-orange.svg)](https://www.bouffalolab.com/)
 
+> [!IMPORTANT]
+> ### Highlighted Hardware-Verified Wireless Capabilities
+> - **BL-NOW (ESP-NOW Compatible Peer-to-Peer):** Router-free real-time 802.11 messaging locked to **802.11b 1 Mbps DSSS** (`native/bl602_blnow`), **physically verified bidirectionally over the air between BL602C40 and ESP32-S3** (also compatible with **ESP8266** and **BL602 ↔ BL602**). See [BL-NOW Documentation](docs/blnow.md).
+> - **Battery-Efficient BLE + SHA-256 BLE OTA:** Wi-Fi-off BLE 5.0 GATT peripheral with `ble_pwr low`/`fast` modes and dual-slot SHA-256-verified wireless OTA (`native/bl602_ble_ota`, `tools/ota_ble.py`), **physically verified across `Slot 1 ↔ Slot 0` upgrades and corrupt-package rejection**. See [BLE & BLE OTA Documentation](docs/ble-ota.md).
+
 ---
 
 ## Install with Arduino Boards Manager
@@ -367,6 +372,7 @@ void loop() {
 * [UART Baud Rate Diagnosis](docs/uart-baud.md)
 * [SPI Flash Tool Debugging](docs/flash-tool-debugging.md)
 * [Battery-Efficient BLE & BLE OTA](docs/ble-ota.md)
+* [BL-NOW (ESP-NOW Compatible Peer-to-Peer)](docs/blnow.md)
 
 ---
 
