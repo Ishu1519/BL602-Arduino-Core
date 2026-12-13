@@ -366,6 +366,7 @@ void loop() {
 * [Troubleshooting Guide](docs/troubleshooting.md)
 * [UART Baud Rate Diagnosis](docs/uart-baud.md)
 * [SPI Flash Tool Debugging](docs/flash-tool-debugging.md)
+* [Battery-Efficient BLE & BLE OTA](docs/ble-ota.md)
 
 ---
 
